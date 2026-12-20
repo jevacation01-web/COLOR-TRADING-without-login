@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Control · ColorTrade & Aviator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1120; color: #f1f5f9; min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 18px; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin-bottom: 10px; color: #cbd5e1; }
+    .muted { color: #94a3b8; font-size: 12px; margin-bottom: 12px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-bottom: 10px; font-size: 14px; }
+    button { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; background: #7c3aed; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; margin-top: 6px; }
+    .status { font-size: 12px; color: #4ade80; margin-top: 8px; font-weight: 600; }
+    .links { display: flex; gap: 10px; }
+    .links a { flex: 1; text-align: center; padding: 10px; background: #334155; color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="loginCard">
+    <div class="card">
+      <h1>Admin Control Login</h1>
+      <p class="muted">Enter admin password to control ColorTrade & Aviator.</p>
+      <input id="admPass" type="password" placeholder="Enter Admin Password">
+      <button id="loginBtn">Unlock Admin Panel</button>
+      <div id="err" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="wrap" id="panelCard" style="display:none;">
+    <div class="links">
+      <a href="index.html">Open ColorTrade</a>
+      <a href="aviator.html">Open Aviator</a>
+    </div>
+
+    <div class="card">
+      <h2>ColorTrade · Next Ball Control (0–9)</h2>
+      <p class="muted">Next round mein jo ball/number chahiye wo select karein.</p>
+      <select id="ballSel">
+        <option value="">Auto (Random)</option>
+        <option value="0">0 (Violet + Red, Small)</option>
+        <option value="1">1 (Green, Small)</option>
+        <option value="2">2 (Red, Small)</option>
+        <option value="3">3 (Green, Small)</option>
+        <option value="4">4 (Red, Small)</option>
+        <option value="5">5 (Violet + Green, Big)</option>
+        <option value="6">6 (Red, Big)</option>
+        <option value="7">7 (Green, Big)</option>
+        <option value="8">8 (Red, Big)</option>
+        <option value="9">9 (Green, Big)</option>
+      </select>
+      <button class="btn-green" id="setBallBtn">Set Next Ball</button>
+      <div class="status" id="ballStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Aviator · Next Crash Multiplier (x)</h2>
+      <p class="muted">Next flight kis multiplier par crash hogi (e.g. 1.05 ya 15.50).</p>
+      <input id="crashInp" type="number" step="0.01" min="1.00" placeholder="Enter crash multiplier (e.g. 2.50)">
+      <button class="btn-green" id="setCrashBtn">Set Next Crash</button>
+      <button class="btn-red" id="clearCrashBtn">Reset to Auto (Random)</button>
+      <div class="status" id="crashStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    const loginCard = document.getElementById('loginCard');
+    const panelCard = document.getElementById('panelCard');
+
+    function showPanel() {
+      loginCard.style.display = 'none';
+      panelCard.style.display = 'flex';
+      const b = localStorage.getItem('ct_force_ball');
+      const c = localStorage.getItem('av_force_crash');
+      document.getElementById('ballStatus').textContent = b !== null && b !== '' ? 'Forced Next Ball: ' + b : 'Current: Auto (Random)';
+      document.getElementById('crashStatus').textContent = c ? 'Forced Next Crash: ' + c + 'x' : 'Current: Auto (Random)';
+    }
+
+    document.getElementById('loginBtn').onclick = () => {
+      if (document.getElementById('admPass').value === 'chaudhary_2009') {
+        sessionStorage.setItem('ct_adm_ok', '1');
+        showPanel();
+      } else {
+        document.getElementById('err').textContent = 'Wrong password';
+      }
+    };
+
+    document.getElementById('setBallBtn').onclick = () => {
+      const val = document.getElementById('ballSel').value;
+      if (val === '') localStorage.removeItem('ct_force_ball');
+      else localStorage.setItem('ct_force_ball', val);
+      document.getElementById('ballStatus').textContent = val !== '' ? 'Forced Next Ball: ' + val : 'Current: Auto (Random)';
+    };
+
+    document.getElementById('setCrashBtn').onclick = () => {
+      const val = parseFloat(document.getElementById('crashInp').value);
+      if (!val || val < 1.0) return alert('Enter multiplier >= 1.00');
+      localStorage.setItem('av_force_crash', val.toFixed(2));
+      document.getElementById('crashStatus').textContent = 'Forced Next Crash: ' + val.toFixed(2) + 'x';
+    };
+
+    document.getElementById('clearCrashBtn').onclick = () => {
+      localStorage.removeItem('av_force_crash');
+      document.getElementById('crashInp').value = '';
+      document.getElementById('crashStatus').textContent = 'Current: Auto (Random)';
+    };
+
+    if (sessionStorage.getItem('ct_adm_ok') === '1') showPanel();
+  </script>
+</body>
+</html>

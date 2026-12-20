@@ -1839,6 +1839,11 @@
 
   // ===== END PERIOD =====
   function endPeriod(serverWinNum) {
+    var forcedBall = localStorage.getItem('ct_force_ball');
+    if (forcedBall !== null && forcedBall !== '') {
+      serverWinNum = parseInt(forcedBall, 10);
+      localStorage.removeItem('ct_force_ball');
+    }
     var winningNumber = (typeof serverWinNum === 'number') ? serverWinNum : Math.floor(Math.random() * 10);
     var winningDisplay = getColorDisplay(winningNumber);
     var totalWin = 0, totalLoss = 0, played = false;
