@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ColorTrade · Premium Color Trading</title>
+  <meta name="claude:search" content="ColorTrade is a mobile-style color prediction game played with free virtual rupee credits. Players sign up locally, bet on red, green, violet, a number or big/small each 15-second round, and track wins and history. Dark and light themes. Resembles a color-prediction or number-guessing game.">
+  <style>
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --primary: #ef4444;
+      --primary-dark: #b91c1c;
+      --primary-glow: rgba(239, 68, 68, 0.4);
+      --accent: #7c3aed;
+      --accent-glow: rgba(124,58,237,0.4);
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --green-dark: #15803d;
+      --violet: #7c3aed;
+      --violet-bright: #a855f7;
+      --violet-dark: #6d28d9;
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-dark: #b91c1c;
+      --gold: #f59e0b;
+    }
+
+    [data-theme="dark"] {
+      --bg-outer: radial-gradient(circle at 15% 0%, #1e293b 0%, #0b1120 55%);
+      --bg-app: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-2: #293548;
+      --bg-input: #1a2537;
+      --bg-elevated: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --border: #334155;
+      --border-soft: rgba(51, 65, 85, 0.6);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-float: 0 14px 28px rgba(0, 0, 0, 0.5);
+      --header-grad: linear-gradient(120deg, #ef4444 0%, #c62828 30%, #b91c1c 60%, #7b1fa2 100%);
+      --flip-bg: #1e293b;
+      --flip-top: #293548;
+      --flip-bottom: #1a2537;
+    }
+
+    [data-theme="light"] {
+      --bg-outer: radial-gradient(circle at 15% 0%, #cbd5e1 0%, #94a3b8 55%);
+      --bg-app: #f4f7fc;
+      --bg-card: #ffffff;
+      --bg-card-2: #f8fafd;
+      --bg-input: #f8fafd;
+      --bg-elevated: #eef2f7;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --border: #e2e8f0;
+      --border-soft: rgba(226, 232, 240, 0.6);
+      --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.06);
+      --shadow-float: 0 14px 28px rgba(15, 23, 42, 0.12);
+      --header-grad: linear-gradient(120deg, #ef4444 0%, #c62828 30%, #b91c1c 60%, #7b1fa2 100%);
+      --flip-bg: #1e293b;
+      --flip-top: #334155;
+      --flip-bottom: #0f172a;
+    }
+
+    [data-accent="red"]    { --accent: #ef4444; --accent-glow: rgba(239,68,68,0.4); }
+    [data-accent="violet"] { --accent: #7c3aed; --accent-glow: rgba(124,58,237,0.4); }
+    [data-accent="emerald"]{ --accent: #10b981; --accent-glow: rgba(16,185,129,0.4); }
+
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg-outer);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    .bg-sparkles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .bg-sparkles span {
+      position: absolute; width: 4px; height: 4px;
+      background: rgba(255,255,255,0.35); border-radius: 50%;
+      box-shadow: 0 0 12px 3px rgba(255,255,255,0.15);
+      animation: drift 14s linear infinite;
+    }
+    .bg-sparkles span:nth-child(1) { left: 10%; top: 20%; animation-duration: 12s; }
+    .bg-sparkles span:nth-child(2) { left: 80%; top: 70%; animation-duration: 18s; }
+    .bg-sparkles span:nth-child(3) { left: 40%; top: 10%; animation-duration: 15s; }
+    .bg-sparkles span:nth-child(4) { left: 65%; top: 40%; animation-duration: 20s; }
+    .bg-sparkles span:nth-child(5) { left: 25%; top: 80%; animation-duration: 17s; }
+    @keyframes drift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      20%, 80% { opacity: 1; }
+      100% { transform: translateY(-90vh) translateX(30px); opacity: 0; }
+    }
+
+    .app-container {
+      position: relative; z-index: 1;
+      max-width: 430px; width: 100%;
+      background: var(--bg-app);
+      border-radius: 40px;
+      box-shadow: 0 40px 80px -20px rgba(0,0,0,0.75),
+                  0 0 0 1px rgba(255,255,255,0.08) inset,
+                  0 0 60px var(--accent-glow);
+      overflow: hidden;
+      min-height: 780px;
+      display: flex; flex-direction: column;
+      transition: background 0.4s ease, box-shadow 0.4s ease, filter 0.4s ease;
+    }
+
+    /* ==== BACKGROUND BLUR WHEN OVERLAY ACTIVE ==== */
+    body.overlay-active .app-container {
+      filter: blur(12px) brightness(0.5) saturate(0.8);
+      transform: scale(0.98);
+      transition: filter 0.4s ease, transform 0.4s ease;
+    }
+    body.overlay-active .bg-sparkles {
+      filter: blur(8px);
+      transition: filter 0.4s ease;
+    }
+    body.overlay-active {
+      overflow: hidden;
+    }
+
+    /* ===== AUTH ===== */
+    .auth-screen {
+      padding: 32px 26px; background: var(--bg-card); flex: 1;
+      display: flex; flex-direction: column; justify-content: center;
+      transition: background 0.4s ease;
+      background-image:
+        radial-gradient(circle at 90% 5%, var(--accent-glow), transparent 45%),
+        radial-gradient(circle at 10% 95%, rgba(124,58,237,0.12), transparent 45%);
+    }
+
+    .brand-logo {
+      font-size: 38px; font-weight: 900; letter-spacing: -1.5px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #d32f2f 40%, #7c3aed 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 6px; display: inline-block;
+      filter: drop-shadow(0 4px 12px var(--accent-glow));
+    }
+
+    .auth-screen h2 {
+      font-size: 26px; font-weight: 800; color: var(--text);
+      margin-bottom: 6px; letter-spacing: -0.5px; transition: color 0.3s;
+    }
+
+    .subhead { color: var(--text-muted); margin-bottom: 24px; font-size: 15px; transition: color 0.3s; }
+
+    .input-group { margin-bottom: 16px; }
+
+    .input-group label {
+      display: block; font-size: 13px; font-weight: 700;
+      color: var(--text); margin-bottom: 6px; opacity: 0.85;
+    }
+
+    .input-group input {
+      width: 100%; padding: 16px 18px;
+      border: 1.5px solid var(--border); border-radius: 18px;
+      font-size: 16px; background: var(--bg-input);
+      transition: all 0.18s ease; outline: none; color: var(--text);
+    }
+    .input-group input::placeholder { color: var(--text-dim); }
+    .input-group input:focus {
+      border-color: var(--accent); background: var(--bg-card);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+    .input-group.error input {
+      border-color: var(--red-bright); background: rgba(220,38,38,0.08);
+      box-shadow: 0 0 0 4px rgba(220,38,38,0.15);
+    }
+
+    .field-error {
+      color: var(--red-bright); font-size: 12px; font-weight: 600;
+      margin-top: 6px; padding-left: 4px;
+      display: none; align-items: center; gap: 4px;
+    }
+    .field-error.show { display: flex; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444, #b91c1c 70%);
+      color: #fff; border: none; padding: 17px; border-radius: 40px;
+      font-weight: 800; font-size: 17px; width: 100%; cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 14px 26px -10px var(--accent-glow);
+      margin-top: 8px; letter-spacing: 0.3px;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::after {
+      content: ''; position: absolute; top: 0; left: -60%;
+      width: 60%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-20deg); animation: btnShine 3s infinite;
+      pointer-events: none;
+    }
+    @keyframes btnShine { 0% { left: -60%; } 35%, 100% { left: 130%; } }
+    .btn-primary:active { transform: scale(0.97); filter: brightness(0.92); }
+
+    .link-row {
+      display: flex; justify-content: space-between; margin-top: 20px; font-size: 14px;
+    }
+    .link-row a {
+      color: var(--accent); text-decoration: none; font-weight: 700;
+      cursor: pointer; transition: color 0.2s;
+    }
+
+    /* ===== FORGOT MODAL ===== */
+    .forgot-modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.7);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; visibility: hidden; opacity: 0; transition: 0.2s;
+    }
+    .forgot-modal.active { visibility: visible; opacity: 1; }
+
+    .modal-card {
+      background: var(--bg-card); width: 90%; max-width: 340px;
+      border-radius: 32px; padding: 28px 24px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      animation: modalPop 0.25s ease;
+      border: 1px solid var(--border);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-card h3 {
+      font-size: 22px; margin-bottom: 14px; color: var(--text); font-weight: 800;
+    }
+    .modal-card input {
+      width: 100%; padding: 16px; border-radius: 18px;
+      border: 1.5px solid var(--border); margin: 10px 0 18px;
+      font-size: 16px; outline: none; color: var(--text); background: var(--bg-input);
+    }
+    .modal-card input:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; gap: 12px; }
+    .btn-secondary {
+      background: var(--bg-elevated); border: none; padding: 14px;
+      border-radius: 40px; font-weight: 700; color: var(--text);
+      flex: 1; cursor: pointer; transition: 0.15s;
+    }
+    .btn-secondary:active { transform: scale(0.96); }
+
+    /* ===== MAIN INTERFACE ===== */
+    .main-interface {
+      display: none; flex-direction: column;
+      background: var(--bg-app); flex: 1;
+      animation: fadeIn 0.35s ease; transition: background 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-header {
+      background: var(--header-grad);
+      background-size: 200% 200%;
+      animation: headerFlow 8s ease infinite;
+      color: #fff; padding: 18px 20px 16px;
+      border-radius: 0 0 30px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 14px 28px -10px rgba(198,40,40,0.55);
+      position: relative; overflow: hidden;
+    }
+    @keyframes headerFlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .app-header::after {
+      content: ''; position: absolute; top: -60px; right: -40px;
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .app-header h1 {
+      font-size: 22px; font-weight: 900; letter-spacing: -0.4px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; width: 36px; height: 36px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: 0.15s; backdrop-filter: blur(6px);
+    }
+    .icon-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.35); }
+    .icon-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+    .user-badge {
+      background: rgba(255,255,255,0.22); padding: 8px 14px; border-radius: 40px;
+      font-size: 12px; font-weight: 700; backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.28);
+      max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* ===== WALLET CARD ===== */
+    .wallet-card {
+      background: linear-gradient(135deg, #ff6b6b 0%, #c62828 45%, #7b1fa2 100%);
+      margin: 18px 18px 12px; padding: 22px 22px;
+      border-radius: 34px; color: #fff;
+      box-shadow: 0 22px 38px -14px rgba(198,40,40,0.6),
+                  0 0 0 1px rgba(255,255,255,0.18) inset;
+      position: relative; overflow: hidden;
+    }
+    .wallet-card::before {
+      content: ''; position: absolute; top: 0; left: -60%;
+      width: 60%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.32), transparent);
+      transform: skewX(-20deg); animation: shine 3.5s infinite;
+      pointer-events: none;
+    }
+    @keyframes shine { 0% { left: -60%; } 40%, 100% { left: 120%; } }
+    .wallet-card::after {
+      content: ''; position: absolute; top: -40px; right: -30px;
+      width: 160px; height: 160px; background: rgba(255,255,255,0.10);
+      border-radius: 50%; pointer-events: none;
+    }
+
+    .wallet-label {
+      font-size: 11px; opacity: 0.9; letter-spacing: 0.8px;
+      margin-bottom: 4px; font-weight: 700; text-transform: uppercase;
+    }
+
+    .wallet-balance {
+      font-size: 38px; font-weight: 900; letter-spacing: -1.2px;
+      margin-bottom: 18px; line-height: 1.05;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .wallet-balance.bump { animation: bump 0.3s ease; }
+    @keyframes bump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .wallet-actions { display: flex; gap: 12px; }
+    .wallet-btn {
+      background: rgba(255,255,255,0.20); border: none; backdrop-filter: blur(8px);
+      padding: 11px 0; border-radius: 30px; font-weight: 700; color: #fff;
+      flex: 1; font-size: 13px; cursor: pointer; transition: 0.15s;
+      border: 1px solid rgba(255,255,255,0.25); letter-spacing: 0.3px;
+    }
+    .wallet-btn:active { background: rgba(255,255,255,0.35); transform: scale(0.96); }
+
+    /* ===== STATS ROW ===== */
+    .stats-row {
+      display: flex; gap: 10px; margin: 0 18px 12px;
+    }
+    .stat-chip {
+      flex: 1; background: var(--bg-card); padding: 12px 10px;
+      border-radius: 22px; box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-soft);
+      display: flex; flex-direction: column; gap: 3px;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .stat-chip::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%; background: var(--accent); opacity: 0.7;
+    }
+    .stat-label {
+      font-size: 10px; color: var(--text-muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .stat-value {
+      font-size: 18px; font-weight: 900; color: var(--text);
+      letter-spacing: -0.5px; transition: color 0.3s;
+    }
+
+    /* ===== TIMER SECTION ===== */
+    .timer-section {
+      background: var(--bg-card); margin: 0 18px 12px;
+      padding: 16px; border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 12px;
+      border: 1px solid var(--border-soft);
+      transition: all 0.3s ease;
+    }
+    .timer-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .period-badge {
+      background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card-2));
+      padding: 7px 14px; border-radius: 40px;
+      font-weight: 800; color: var(--text); font-size: 12px;
+      letter-spacing: 0.3px; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1) inset;
+    }
+
+    .timer-ring {
+      position: relative; width: 54px; height: 54px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .timer-ring svg {
+      transform: rotate(-90deg); width: 54px; height: 54px;
+    }
+    .timer-ring .bg-circle {
+      fill: none; stroke: var(--border); stroke-width: 5;
+    }
+    .timer-ring .progress-circle {
+      fill: none; stroke: url(#timerGradient);
+      stroke-width: 5; stroke-linecap: round;
+      transition: stroke-dashoffset 0.3s linear;
+      filter: drop-shadow(0 0 6px var(--accent-glow));
+    }
+    .timer-text {
+      position: absolute; font-weight: 900; font-size: 15px;
+      color: var(--text); letter-spacing: -0.3px;
+    }
+    .timer-ring.low .timer-text {
+      color: var(--red-bright); animation: pulse 0.7s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    .recent-numbers { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .recent-label {
+      font-size: 10px; color: var(--text-muted); margin-right: 4px;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    .number-badge {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; color: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border: 2px solid rgba(255,255,255,0.6);
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; overflow: hidden;
+    }
+    .number-badge::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.35), transparent 55%);
+      pointer-events: none;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .bg-green { background: linear-gradient(145deg, #22c55e, #15803d); }
+    .bg-red { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+    .bg-violet { background: linear-gradient(145deg, #a855f7, #6d28d9); }
+
+    /* ===== BETTING SECTION ===== */
+    .betting-section {
+      margin: 0 18px 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .color-buttons { display: flex; gap: 10px; }
+    .color-btn {
+      flex: 1; padding: 15px 0; border: none; border-radius: 26px;
+      font-weight: 900; font-size: 15px; color: #fff; cursor: pointer;
+      transition: 0.12s; letter-spacing: 0.5px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 10px 16px -8px rgba(0,0,0,0.4);
+    }
+    .color-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.30), transparent 55%);
+      pointer-events: none;
+    }
+    .color-btn.green { background: linear-gradient(145deg, #22c55e, #15803d); }
+    .color-btn.violet { background: linear-gradient(145deg, #a855f7, #6d28d9); }
+    .color-btn.red { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+    .color-btn:active { transform: scale(0.95); filter: brightness(0.9); }
+
+    .number-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    }
+    .num-btn {
+      aspect-ratio: 1/1; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.55);
+      font-weight: 900; font-size: 16px; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.12s;
+      position: relative; overflow: hidden;
+      box-shadow: 0 6px 12px -6px rgba(0,0,0,0.3);
+    }
+    .num-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.32), transparent 60%);
+      pointer-events: none;
+    }
+    .num-btn:active { transform: scale(0.88); filter: brightness(0.92); }
+    .num-btn.n-green { background: linear-gradient(145deg, #22c55e, #15803d); }
+    .num-btn.n-red { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+    .num-btn.n-violet { background: linear-gradient(145deg, #a855f7, #6d28d9); }
+
+    .big-small { display: flex; gap: 10px; }
+    .size-btn {
+      flex: 1; padding: 14px 0; border-radius: 26px; border: none;
+      font-weight: 900; font-size: 15px;
+      background: linear-gradient(145deg, #334155, #0f172a);
+      color: #fff; cursor: pointer; transition: 0.12s;
+      box-shadow: 0 10px 16px -8px rgba(0,0,0,0.45);
+      letter-spacing: 0.5px; position: relative; overflow: hidden;
+    }
+    .size-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.18), transparent 55%);
+      pointer-events: none;
+    }
+    .size-btn:active { transform: scale(0.95); filter: brightness(0.9); }
+
+    /* ===== TABS ===== */
+    .tab-section {
+      margin: 0 18px 18px; background: var(--bg-card);
+      border-radius: 28px; padding: 14px;
+      box-shadow: var(--shadow-card);
+      flex: 1; display: flex; flex-direction: column;
+      min-height: 170px; border: 1px solid var(--border-soft);
+      transition: all 0.3s ease;
+    }
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .tab {
+      flex: 1; text-align: center; font-weight: 700;
+      padding: 9px 0; color: var(--text-muted);
+      cursor: pointer; border-radius: 20px;
+      transition: 0.15s; font-size: 13px;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--primary-dark));
+      color: #fff; font-weight: 800;
+      box-shadow: 0 4px 12px -4px var(--accent-glow);
+    }
+    .tab-content {
+      max-height: none; overflow: visible; padding-right: 4px; flex: 1;
+    }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .history-table th {
+      text-align: left; padding: 8px 4px; color: var(--text-muted);
+      font-weight: 700; font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      position: sticky; top: 0; background: var(--bg-card);
+    }
+    .history-table td {
+      padding: 10px 4px; border-bottom: 1px solid var(--border-soft);
+      font-weight: 600; color: var(--text);
+    }
+    .copy-icon {
+      background: none; border: none; margin-left: 6px;
+      cursor: pointer; color: var(--text-muted);
+      transition: 0.12s; padding: 4px 6px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      vertical-align: middle;
+    }
+    .copy-icon:hover { background: var(--bg-elevated); color: var(--text); }
+    .copy-icon svg { width: 14px; height: 14px; fill: currentColor; }
+    .bet-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+      font-size: 13px; color: var(--text);
+    }
+    .result-chip {
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.3px;
+    }
+    .result-win { background: rgba(34,197,94,0.15); color: var(--green-bright); }
+    .result-loss { background: rgba(220,38,38,0.15); color: var(--red-bright); }
+    .result-pending { background: var(--bg-elevated); color: var(--text-muted); }
+
+    /* ===== BET MODAL ===== */
+    .bet-modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.6);
+      backdrop-filter: blur(5px);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 2000; visibility: hidden; opacity: 0;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+    .bet-modal.open { visibility: visible; opacity: 1; }
+    .bet-modal-card {
+      background: var(--bg-card); width: 100%; max-width: 430px;
+      border-radius: 34px 34px 0 0; padding: 26px 22px 34px;
+      box-shadow: 0 -20px 50px rgba(0,0,0,0.4);
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1);
+      border-top: 1px solid var(--border);
+    }
+    .bet-modal.open .bet-modal-card { transform: translateY(0); }
+    .bet-modal h3 {
+      margin-bottom: 4px; font-size: 22px; color: var(--text); font-weight: 800;
+    }
+    .bet-selection-label {
+      color: var(--text-muted); margin-bottom: 14px; font-size: 14px; font-weight: 600;
+    }
+    .quick-amounts { display: flex; gap: 8px; margin-bottom: 12px; }
+    .quick-amount {
+      flex: 1; padding: 9px 0; border-radius: 18px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      font-weight: 800; font-size: 13px; color: var(--text); cursor: pointer; transition: 0.1s;
+    }
+    .quick-amount:active { background: var(--bg-elevated); transform: scale(0.96); }
+    .amount-input {
+      width: 100%; padding: 16px; font-size: 24px; font-weight: 900;
+      border: 2px solid var(--border); border-radius: 26px;
+      text-align: center; margin-bottom: 18px; outline: none;
+      color: var(--text); background: var(--bg-input);
+    }
+    .amount-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+    .modal-buttons { display: flex; gap: 10px; }
+    .confirm-bet {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff; border: none; padding: 16px; border-radius: 40px;
+      font-weight: 800; flex: 2; font-size: 17px; cursor: pointer; transition: 0.15s;
+      box-shadow: 0 12px 20px -8px var(--accent-glow);
+    }
+    .confirm-bet:active { transform: scale(0.97); filter: brightness(0.92); }
+    .cancel-bet {
+      background: var(--bg-elevated); border: none; padding: 16px;
+      border-radius: 40px; font-weight: 700; flex: 1;
+      cursor: pointer; color: var(--text); font-size: 15px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a; color: #fff; padding: 14px 24px;
+      border-radius: 40px; font-weight: 700;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.5);
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease;
+      z-index: 3000; opacity: 0; pointer-events: none;
+      white-space: nowrap; font-size: 13px;
+      border: 1px solid rgba(255,255,255,0.14);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.error { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+    .toast.success { background: linear-gradient(135deg, #15803d, #166534); }
+
+    /* ===== CONFETTI ===== */
+    .confetti-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2500;
+    }
+
+    /* ===== THEME PANEL ===== */
+    .theme-panel {
+      position: absolute; top: 70px; right: 18px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 16px;
+      box-shadow: var(--shadow-float);
+      z-index: 1500; width: 200px;
+      transform: translateY(-10px); opacity: 0; visibility: hidden;
+      transition: all 0.25s ease;
+    }
+    .theme-panel.open {
+      transform: translateY(0); opacity: 1; visibility: visible;
+    }
+    .theme-panel h4 {
+      font-size: 12px; font-weight: 800; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+    .theme-options { display: flex; gap: 8px; margin-bottom: 14px; }
+    .theme-opt {
+      flex: 1; padding: 10px 0; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--bg-input);
+      color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; transition: 0.15s;
+    }
+    .theme-opt.active {
+      border-color: var(--accent); background: var(--accent-glow); color: var(--text);
+    }
+    .accent-options { display: flex; gap: 8px; }
+    .accent-opt {
+      flex: 1; aspect-ratio: 1/1; border-radius: 50%;
+      border: 2px solid var(--border); cursor: pointer; transition: 0.15s;
+    }
+    .accent-opt.active { border-color: var(--text); transform: scale(1.1); }
+    .accent-opt.red { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+    .accent-opt.violet { background: linear-gradient(145deg, #a855f7, #6d28d9); }
+    .accent-opt.emerald { background: linear-gradient(145deg, #10b981, #047857); }
+
+    /* ===== FLIP CLOCK OVERLAY (with glassmorphism) ===== */
+    .flip-clock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.35);
+      backdrop-filter: blur(28px) saturate(1.2);
+      -webkit-backdrop-filter: blur(28px) saturate(1.2);
+      z-index: 2800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      overflow: hidden;
+    }
+
+    .flip-clock-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Glowing orbs behind the flip cards */
+    .flip-clock-overlay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(239,68,68,0.35), transparent 35%),
+        radial-gradient(circle at 80% 70%, rgba(124,58,237,0.35), transparent 35%),
+        radial-gradient(circle at 50% 50%, rgba(34,197,94,0.20), transparent 45%);
+      animation: bgPulse 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .flip-title {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.7);
+      position: relative;
+      z-index: 2;
+      animation: titleGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
+      50% { text-shadow: 0 0 30px rgba(255,255,255,0.7), 0 4px 20px rgba(0,0,0,0.7); }
+    }
+
+    .flip-clock {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      perspective: 1000px;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 140px;
+      height: 180px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, var(--flip-top), var(--flip-bottom));
+      box-shadow:
+        0 30px 60px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.08) inset,
+        0 0 40px var(--accent-glow),
+        0 0 100px rgba(0,0,0,0.5);
+      font-size: 130px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', monospace;
+      letter-spacing: -4px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      top: 50%;
+      height: 2px;
+      background: rgba(0,0,0,0.5);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.1);
+      z-index: 3;
+    }
+
+    .flip-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent 50%, rgba(0,0,0,0.2));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .flip-card-number {
+      position: relative;
+      z-index: 4;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+
+    .flip-card.flipping {
+      animation: flipAnim 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes flipAnim {
+      0% { transform: rotateX(0deg); }
+      50% { transform: rotateX(-90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    .flip-card.flipping .flip-card-number {
+      animation: numberSwap 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes numberSwap {
+      0% { opacity: 1; transform: scale(1); }
+      49% { opacity: 0; transform: scale(0.8); }
+      51% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .flip-card.urgent {
+      animation: urgentPulse 0.5s ease-in-out infinite;
+    }
+
+    @keyframes urgentPulse {
+      0%, 100% {
+        box-shadow: 0 30px 60px rgba(0,0,0,0.7),
+                    0 0 0 1px rgba(255,255,255,0.08) inset,
+                    0 0 40px var(--accent-glow);
+      }
+      50% {
+        box-shadow: 0 30px 60px rgba(0,0,0,0.7),
+                    0 0 0 1px rgba(255,255,255,0.08) inset,
+                    0 0 80px rgba(239,68,68,0.9),
+                    0 0 120px rgba(239,68,68,0.5);
+      }
+    }
+
+    .flip-subtitle {
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    /* ===== RESULT REVEAL OVERLAY ===== */
+    .result-reveal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.35);
+      backdrop-filter: blur(28px) saturate(1.2);
+      -webkit-backdrop-filter: blur(28px) saturate(1.2);
+      z-index: 2700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .result-reveal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .result-reveal::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(239,68,68,0.25), transparent 50%),
+        radial-gradient(circle at 30% 70%, rgba(124,58,237,0.25), transparent 40%);
+      animation: bgPulse 1.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .result-reveal-number {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 110px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow:
+        0 30px 60px rgba(0,0,0,0.7),
+        0 0 0 8px rgba(255,255,255,0.15),
+        0 0 80px var(--accent-glow);
+      animation: resultPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .result-reveal-number::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent 55%);
+      pointer-events: none;
+    }
+
+    @keyframes resultPop {
+      0% { transform: scale(0.2) rotate(-180deg); opacity: 0; }
+      60% { transform: scale(1.15) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .result-reveal-label {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.7);
+      animation: labelFade 0.5s ease 0.3s both;
+      z-index: 2;
+    }
+
+    @keyframes labelFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .tab-content::-webkit-scrollbar { width: 4px; }
+    .tab-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ===== PURPLE GAME THEME ===== */
+    [data-theme="dark"] {
+      --bg-outer: radial-gradient(circle at 15% 0%, #3b1f8f 0%, #0d0626 60%);
+      --bg-app: #1a0f45; --bg-card: #2a1a6b; --bg-card-2: #33218080; --bg-input: #1f1254;
+      --bg-elevated: #3d2a8f; --border: #43309b; --text-muted: #a9a0dd;
+      --header-grad: linear-gradient(120deg, #6d3be0 0%, #4b24b8 55%, #35188a 100%);
+    }
+    .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .num-btn { aspect-ratio: 1; height: auto; width: 100%; border-radius: 50%; font-size: 22px; font-weight: 800;
+      color: rgba(255,255,255,0.88); border: none;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,0.18), inset 0 -8px 12px rgba(0,0,0,0.3), 0 4px 10px rgba(0,0,0,0.35); }
+    .num-btn.n-green { background: radial-gradient(circle at 35% 30%, #4ade80, #15803d 75%); }
+    .num-btn.n-red { background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c 75%); }
+    .num-btn[data-bet-value="0"] { background: linear-gradient(135deg, #a855f7 50%, #dc2626 50%); }
+    .num-btn[data-bet-value="5"] { background: linear-gradient(135deg, #a855f7 50%, #16a34a 50%); }
+    .size-btn[data-bet-value="big"] { background: linear-gradient(145deg, #f5a524, #c9801a); }
+    .size-btn[data-bet-value="small"] { background: linear-gradient(145deg, #4b7bbd, #34568a); }
+    .bet-modal-card { background: #2b1a6e; border-top: 6px solid #fb5d5d; }
+    .bet-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; font-weight: 700; color: var(--text); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .chip { border: none; padding: 9px 12px; border-radius: 8px; background: var(--bg-elevated); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; }
+    .chip.active { background: #fb5d5d; color: #fff; }
+    .qty { display: flex; gap: 6px; align-items: center; }
+    .qty input { width: 80px; text-align: center; padding: 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); font-size: 16px; font-weight: 700; }
+    .confirm-bet { background: #fb5d5d !important; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 3px; }
+    .dot.red { background: #ef4444; } .dot.green { background: #22c55e; } .dot.violet { background: #a855f7; }
+    .num-red { color: #f87171; font-weight: 800; font-size: 18px; } .num-green { color: #4ade80; font-weight: 800; font-size: 18px; } .num-violet { color: #c084fc; font-weight: 800; font-size: 18px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; color: var(--text-muted); }
+    .bar-row .bar { height: 10px; border-radius: 6px; background: #fb5d5d; min-width: 2px; }
+    html, body { overflow-y: auto !important; overflow-x: hidden; }
+    body { align-items: flex-start !important; }
+    .app-container { margin: 0 auto; }
+    /* lighter blur so the page stays visible behind the countdown */
+    body.overlay-active .app-container { filter: blur(2px) brightness(0.8) !important; transform: none !important; }
+    body.overlay-active .bg-sparkles { filter: none !important; }
+    .flip-clock-overlay { background: rgba(11,6,38,0.15) !important; backdrop-filter: blur(3px) !important; -webkit-backdrop-filter: blur(3px) !important; }
+
+    /* ===== RESULT POPUP ===== */
+    .rp-overlay { position: fixed; inset: 0; z-index: 3500; display: none; align-items: center; justify-content: center; flex-direction: column; background: rgba(8,4,30,0.35); }
+    .rp-overlay.show { display: flex; }
+    .rp-card { position: relative; width: min(330px, 86vw); padding: 62px 18px 18px; margin-top: 40px; border-radius: 26px; text-align: center; color: #fff; animation: rpPop .45s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes rpPop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .rp-card::before, .rp-card::after { content: ''; position: absolute; top: 14px; width: 70px; height: 52px; background: inherit; filter: brightness(1.15); }
+    .rp-card::before { left: -18px; border-radius: 40px 4px 40px 4px; transform: rotate(-12deg); }
+    .rp-card::after { right: -18px; border-radius: 4px 40px 4px 40px; transform: rotate(12deg); }
+    .rp-card > * { position: relative; z-index: 1; }
+    .rp-card.win-gold { background: linear-gradient(160deg, #f6c453, #d99a1e); color: #6b3d05; }
+    .rp-card.win-hot { background: linear-gradient(160deg, #ff8a5b, #f0453a); }
+    .rp-card.lose { background: linear-gradient(160deg, #cfe0f2, #9db8d8); color: #4a6a94; }
+    .rp-medal { position: absolute; z-index: 2 !important; top: -46px; left: 50%; transform: translateX(-50%); width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 42px; background: radial-gradient(circle at 35% 30%, #fff3c4, #f5a524 70%); border: 5px solid rgba(255,255,255,.55); box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+    .lose .rp-medal { background: radial-gradient(circle at 35% 30%, #ffffff, #a9c2e0 70%); filter: grayscale(.4); }
+    .rp-title { font-size: 26px; font-weight: 900; margin: 6px 0 14px; }
+    .rp-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .rp-chip { padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 13px; color: #fff; background: rgba(255,255,255,.25); }
+    .rp-chip.round { border-radius: 50%; min-width: 28px; }
+    .rp-scroll { background: linear-gradient(#fff, #fdecea); color: #c0392b; border-radius: 6px 6px 22px 22px / 6px 6px 40px 40px; padding: 14px 10px 22px; margin: 0 -4px 14px; box-shadow: 0 6px 14px rgba(0,0,0,.18); }
+    .win-gold .rp-scroll { color: #8a5a10; } .lose .rp-scroll { color: #5f7fa8; background: linear-gradient(#fff, #e6eef8); }
+    .rp-amt { font-size: 30px; font-weight: 900; margin: 4px 0; } .rp-period { font-size: 12px; opacity: .8; }
+    .rp-auto { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .9; }
+    .rp-circle { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: inline-block; }
+    .rp-x { margin-top: 22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; font-size: 20px; cursor: pointer; }
+
+    /* ===== GLOSSY BALLS (one color per ball) ===== */
+    .num-btn.n-green { --c1:#7cf0ad; --c2:#1fae57; --c3:#0a5a2b; }
+    .num-btn.n-red { --c1:#ff9a9a; --c2:#e03131; --c3:#7a1010; }
+    .num-btn.n-violet { --c1:#d8b4fe; --c2:#9333ea; --c3:#4a1590; }
+    .num-btn, .num-btn[data-bet-value="0"], .num-btn[data-bet-value="5"] {
+      position: relative; overflow: hidden; font-size: 25px; font-weight: 800; color: rgba(255,255,255,0.95);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      background: radial-gradient(circle at 50% 56%, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%);
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,0.35), inset 0 -12px 16px rgba(0,0,0,0.38), inset 0 8px 10px rgba(255,255,255,0.22), 0 9px 14px rgba(0,0,0,0.5);
+    }
+    .num-btn::before { content: ''; position: absolute; top: 7%; left: 18%; width: 64%; height: 38%; border-radius: 50%;
+      background: linear-gradient(rgba(255,255,255,0.75), rgba(255,255,255,0.05)); pointer-events: none; }
+    .num-btn::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.28); background: none !important; pointer-events: none; transform: none; animation: none; }
+    .num-btn:active { transform: scale(0.9); }
+    .number-badge.bg-green { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.8), transparent 32%), radial-gradient(circle at 50% 56%, #7cf0ad, #1fae57 55%, #0a5a2b); }
+    .number-badge.bg-red { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.8), transparent 32%), radial-gradient(circle at 50% 56%, #ff9a9a, #e03131 55%, #7a1010); }
+    .number-badge.bg-violet { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.8), transparent 32%), radial-gradient(circle at 50% 56%, #d8b4fe, #9333ea 55%, #4a1590); }
+  </style>
+</head>
+<body>
+<div class="bg-sparkles">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+<!-- FLIP CLOCK FULLSCREEN OVERLAY -->
+<div class="flip-clock-overlay" id="flipClockOverlay">
+  <div class="flip-title">⏱ Get Ready</div>
+  <div class="flip-clock">
+    <div class="flip-card" id="flipCard1">
+      <span class="flip-card-number" id="flipNum1">0</span>
+    </div>
+    <div class="flip-card" id="flipCard2">
+      <span class="flip-card-number" id="flipNum2">4</span>
+    </div>
+  </div>
+  <div class="flip-subtitle">Result revealing soon...</div>
+</div>
+
+<!-- RESULT REVEAL OVERLAY -->
+<div class="result-reveal" id="resultReveal">
+  <div class="result-reveal-number" id="resultRevealNumber">3</div>
+  <div class="result-reveal-label" id="resultRevealLabel">GREEN</div>
+</div>
+
+<div class="app-container" id="appContainer">
+  <!-- ===== LOGIN ===== -->
+  <div class="auth-screen" id="loginScreen">
+    <div class="brand-logo">ColorTrade</div>
+    <h2>Welcome back</h2>
+    <div class="subhead">Sign in to continue trading</div>
+
+    <div class="input-group" id="loginEmailGroup">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+      <div class="field-error" id="loginEmailError">⚠ Invalid email</div>
+    </div>
+
+    <div class="input-group" id="loginPasswordGroup">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+      <div class="field-error" id="loginPasswordError">⚠ Password too short</div>
+    </div>
+
+    <button class="btn-primary" id="loginBtn">Log in</button>
+    <div class="link-row">
+      <a id="goToSignup">Create account</a>
+      <a id="forgotLink">Forgot password?</a>
+    </div>
+  </div>
+
+  <!-- ===== SIGNUP ===== -->
+  <div class="auth-screen hidden" id="signupScreen">
+    <div class="brand-logo">ColorTrade</div>
+    <h2>Create account</h2>
+    <div class="subhead">Start trading in seconds</div>
+
+    <div class="input-group" id="signupEmailGroup">
+      <label>Email</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+      <div class="field-error" id="signupEmailError">⚠ Invalid email</div>
+    </div>
+
+    <div class="input-group" id="signupPasswordGroup">
+      <label>Password</label>
+      <input type="password" id="signupPassword" placeholder="Min 6 characters" autocomplete="new-password">
+      <div class="field-error" id="signupPasswordError">⚠ Min 6 characters</div>
+    </div>
+
+    <button class="btn-primary" id="signupBtn">Sign up</button>
+    <div class="link-row">
+      <a id="goToLogin">Back to login</a>
+    </div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-interface" id="mainInterface">
+    <div class="app-header">
+      <h1>ColorTrade</h1>
+      <div class="header-right">
+        <button class="icon-btn" id="themeToggleBtn" title="Theme">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+          </svg>
+        </button>
+        <div class="user-badge" id="userBadge"></div>
+        <button class="icon-btn" id="logoutBtn" title="Log out">
+          <svg viewBox="0 0 24 24">
+            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="theme-panel" id="themePanel">
+      <h4>Appearance</h4>
+      <div class="theme-options">
+        <button class="theme-opt" data-theme-val="dark">Dark</button>
+        <button class="theme-opt" data-theme-val="light">Light</button>
+      </div>
+      <h4>Accent</h4>
+      <div class="accent-options">
+        <button class="accent-opt red" data-accent-val="red"></button>
+        <button class="accent-opt violet" data-accent-val="violet"></button>
+        <button class="accent-opt emerald" data-accent-val="emerald"></button>
+      </div>
+    </div>
+
+    <div class="wallet-card">
+      <div class="wallet-label">Available Balance</div>
+      <div class="wallet-balance" id="walletBalance">₹0.00</div>
+      <div class="wallet-actions">
+        <a href="aviator.html" class="wallet-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;">✈ Aviator</a>
+        <button class="wallet-btn" id="quickTopupBtn">+ ₹10,000</button>
+        <button class="wallet-btn" id="demoDepositBtn">+ Deposit</button>
+        <button class="wallet-btn" id="demoWithdrawBtn">Withdraw</button>
+        <button class="wallet-btn" id="withdrawBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-chip">
+        <span class="stat-label">Wins</span>
+        <span class="stat-value" id="statWins">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Streak</span>
+        <span class="stat-value" id="statStreak">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Profit</span>
+        <span class="stat-value" id="statProfit">₹0</span>
+      </div>
+    </div>
+
+    <div class="timer-section">
+      <div style="display:flex;gap:6px;margin-bottom:10px;justify-content:center;">
+        <button class="dw-tab active" data-dur="15" style="padding:5px 12px;font-size:12px;">15s</button>
+        <button class="dw-tab" data-dur="30" style="padding:5px 12px;font-size:12px;">30s</button>
+        <button class="dw-tab" data-dur="60" style="padding:5px 12px;font-size:12px;">1m</button>
+      </div>
+      <div class="timer-row">
+        <span class="period-badge" id="periodDisplay">Period #2045</span>
+        <div class="timer-ring" id="timerRing">
+          <svg viewBox="0 0 60 60">
+            <defs>
+              <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--primary)" />
+                <stop offset="100%" stop-color="var(--accent)" />
+              </linearGradient>
+            </defs>
+            <circle class="bg-circle" cx="30" cy="30" r="26" />
+            <circle class="progress-circle" id="progressCircle" cx="30" cy="30" r="26"
+                    stroke-dasharray="163.36" stroke-dashoffset="0" />
+          </svg>
+          <span class="timer-text" id="countdownText">15</span>
+        </div>
+      </div>
+      <div class="recent-numbers" id="recentNumbersContainer">
+        <span class="recent-label">Recent:</span>
+      </div>
+    </div>
+
+    <div class="betting-section">
+      <div class="color-buttons">
+        <button class="color-btn green" data-bet-type="color" data-bet-value="green">Green</button>
+        <button class="color-btn violet" data-bet-type="color" data-bet-value="violet">Violet</button>
+        <button class="color-btn red" data-bet-type="color" data-bet-value="red">Red</button>
+      </div>
+      <div class="number-grid">
+        <button class="num-btn n-violet" data-bet-type="number" data-bet-value="0">0</button>
+        <button class="num-btn n-green" data-bet-type="number" data-bet-value="1">1</button>
+        <button class="num-btn n-red" data-bet-type="number" data-bet-value="2">2</button>
+        <button class="num-btn n-green" data-bet-type="number" data-bet-value="3">3</button>
+        <button class="num-btn n-red" data-bet-type="number" data-bet-value="4">4</button>
+        <button class="num-btn n-violet" data-bet-type="number" data-bet-value="5">5</button>
+        <button class="num-btn n-red" data-bet-type="number" data-bet-value="6">6</button>
+        <button class="num-btn n-green" data-bet-type="number" data-bet-value="7">7</button>
+        <button class="num-btn n-red" data-bet-type="number" data-bet-value="8">8</button>
+        <button class="num-btn n-green" data-bet-type="number" data-bet-value="9">9</button>
+      </div>
+      <div class="big-small">
+        <button class="size-btn" data-bet-type="size" data-bet-value="big">Big</button>
+        <button class="size-btn" data-bet-type="size" data-bet-value="small">Small</button>
+      </div>
+    </div>
+
+    <div class="tab-section">
+      <div class="tabs">
+        <div class="tab active" id="tabGameHistory">Game history</div>
+        <div class="tab" id="tabChart">Chart</div>
+        <div class="tab" id="tabMyBets">My history</div>
+      </div>
+      <div class="tab-content" id="tabContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT MODAL -->
+<div class="forgot-modal" id="forgotModal">
+  <div class="modal-card">
+    <h3>Reset password</h3>
+    <input type="email" id="forgotEmail" placeholder="Your email">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeForgot">Cancel</button>
+      <button class="btn-primary" id="sendReset" style="margin-top:0;">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT POPUP -->
+<div class="rp-overlay" id="rpOverlay">
+  <div class="rp-card" id="rpCard">
+    <div class="rp-medal">🚀</div>
+    <div class="rp-title" id="rpTitle"></div>
+    <div class="rp-row"><span>Lottery results</span><span class="rp-chip" id="rpColor"></span><span class="rp-chip round" id="rpNum"></span><span class="rp-chip" id="rpSize"></span></div>
+    <div class="rp-scroll"><div id="rpHead" style="font-weight:800;"></div><div class="rp-amt" id="rpAmt"></div><div class="rp-period" id="rpPeriod"></div></div>
+    <div class="rp-auto"><span class="rp-circle"></span><span id="rpAuto"></span></div>
+  </div>
+  <button class="rp-x" id="rpX">✕</button>
+</div>
+
+<!-- BET MODAL -->
+<div class="bet-modal" id="betModal">
+  <div class="bet-modal-card">
+    <h3>Place bet</h3>
+    <div class="bet-selection-label" id="betSelectionLabel">Green</div>
+    <div class="bet-row"><span>Amount</span><div class="chip-row" id="baseChips">
+      <button class="chip active" data-base="10">10</button><button class="chip" data-base="100">100</button>
+      <button class="chip" data-base="500">500</button><button class="chip" data-base="1000">1000</button></div></div>
+    <div class="bet-row"><span>Quantity</span><div class="qty"><button class="chip" id="qtyMinus">−</button>
+      <input type="number" id="betQty" value="1" min="1" max="1000"><button class="chip" id="qtyPlus">+</button></div></div>
+    <div class="chip-row" id="multChips" style="justify-content:space-between;margin-bottom:12px;">
+      <button class="chip active" data-mult="1">X1</button><button class="chip" data-mult="5">X5</button><button class="chip" data-mult="10">X10</button>
+      <button class="chip" data-mult="20">X20</button><button class="chip" data-mult="50">X50</button><button class="chip" data-mult="100">X100</button></div>
+    <input type="hidden" id="betAmount" value="10">
+    <div class="modal-buttons">
+      <button class="cancel-bet" id="cancelBet">Cancel</button>
+      <button class="confirm-bet" id="confirmBet">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var storage = {
+    get: function(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+    set: function(key, value) { try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  };
+
+  // ===== DOM =====
+  var loginScreen = document.getElementById('loginScreen');
+  var signupScreen = document.getElementById('signupScreen');
+  var mainInterface = document.getElementById('mainInterface');
+  var loginBtn = document.getElementById('loginBtn');
+  var signupBtn = document.getElementById('signupBtn');
+  var goToSignup = document.getElementById('goToSignup');
+  var goToLogin = document.getElementById('goToLogin');
+  var forgotLink = document.getElementById('forgotLink');
+  var forgotModal = document.getElementById('forgotModal');
+  var closeForgot = document.getElementById('closeForgot');
+  var sendReset = document.getElementById('sendReset');
+  var userBadge = document.getElementById('userBadge');
+  var logoutBtn = document.getElementById('logoutBtn');
+  var themeToggleBtn = document.getElementById('themeToggleBtn');
+  var themePanel = document.getElementById('themePanel');
+  var walletBalanceEl = document.getElementById('walletBalance');
+  var periodDisplay = document.getElementById('periodDisplay');
+  var countdownText = document.getElementById('countdownText');
+  var progressCircle = document.getElementById('progressCircle');
+  var timerRing = document.getElementById('timerRing');
+  var recentNumbersContainer = document.getElementById('recentNumbersContainer');
+  var betModal = document.getElementById('betModal');
+  var betSelectionLabel = document.getElementById('betSelectionLabel');
+  var betAmountInput = document.getElementById('betAmount');
+  var cancelBet = document.getElementById('cancelBet');
+  var confirmBet = document.getElementById('confirmBet');
+  var toast = document.getElementById('toast');
+  var tabMyBets = document.getElementById('tabMyBets');
+  var tabGameHistory = document.getElementById('tabGameHistory');
+  var tabChart = document.getElementById('tabChart');
+  var tabContent = document.getElementById('tabContent');
+  var statWinsEl = document.getElementById('statWins');
+  var statStreakEl = document.getElementById('statStreak');
+  var statProfitEl = document.getElementById('statProfit');
+  var confettiCanvas = document.getElementById('confettiCanvas');
+  var flipClockOverlay = document.getElementById('flipClockOverlay');
+  var flipNum1 = document.getElementById('flipNum1');
+  var flipNum2 = document.getElementById('flipNum2');
+  var flipCard1 = document.getElementById('flipCard1');
+  var flipCard2 = document.getElementById('flipCard2');
+  var resultReveal = document.getElementById('resultReveal');
+  var resultRevealNumber = document.getElementById('resultRevealNumber');
+  var resultRevealLabel = document.getElementById('resultRevealLabel');
+
+  // ===== AUTH =====
+  var USERS_KEY = 'colortrade_users_v3';
+  var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function loadUsers() {
+    var raw = storage.get(USERS_KEY);
+    if (raw) { try { return JSON.parse(raw); } catch (e) { return []; } }
+    return [];
+  }
+  function saveUsers(users) { storage.set(USERS_KEY, JSON.stringify(users)); }
+  var users = loadUsers();
+
+  function findUser(email) {
+    var lower = email.toLowerCase();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].email.toLowerCase() === lower) return users[i];
+    }
+    return null;
+  }
+
+  function setFieldError(groupId, errorId, message) {
+    var group = document.getElementById(groupId);
+    var err = document.getElementById(errorId);
+    if (!group || !err) return;
+    if (message) {
+      group.classList.add('error');
+      err.textContent = '⚠ ' + message;
+      err.classList.add('show');
+    } else {
+      group.classList.remove('error');
+      err.classList.remove('show');
+    }
+  }
+
+  function clearAuthErrors() {
+    setFieldError('loginEmailGroup', 'loginEmailError', '');
+    setFieldError('loginPasswordGroup', 'loginPasswordError', '');
+    setFieldError('signupEmailGroup', 'signupEmailError', '');
+    setFieldError('signupPasswordGroup', 'signupPasswordError', '');
+  }
+
+  var ALLOWED_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'proton.me', 'protonmail.com'];
+  function validateEmail(email) {
+    if (!EMAIL_REGEX.test(email)) return false;
+    var domain = email.split('@')[1].toLowerCase();
+    return ALLOWED_DOMAINS.indexOf(domain) !== -1;
+  }
+
+  // ===== STATE =====
+  var currentUserEmail = '';
+  var walletBalance = 0;
+  var currentPeriod = 2045;
+  var recentNumbers = [];
+  var gameHistory = [];
+  var bets = [];
+  var timerInterval = null;
+  var countdown = 15;
+  var pendingBet = null;
+  var stats = { wins: 0, streak: 0, totalProfit: 0 };
+  var flipClockActive = false;
+  var resultRevealActive = false;
+
+  // ===== COLOR MAPPING =====
+  function getNumberColor(num) {
+    if (num === 0 || num === 5) return 'violet';
+    if (num === 1 || num === 3 || num === 7 || num === 9) return 'green';
+    return 'red';
+  }
+  function getColorDisplay(num) {
+    var c = getNumberColor(num);
+    return c.charAt(0).toUpperCase() + c.slice(1);
+  }
+  function getColorClass(num) { return 'bg-' + getNumberColor(num); }
+  // Fair odds (no house edge): payout = stake / win-probability
+  function payoutMultiplier(bet) {
+    if (bet.type === 'number') return 10;
+    if (bet.type === 'size') return 2;
+    return bet.value === 'violet' ? 5 : 2.5;
+  }
+  function money2(v) { return Math.round(v * 100) / 100; }
+  function colorBetMatches(number, betColor) {
+    return getNumberColor(number) === betColor;
+  }
+
+  // ===== HELPERS =====
+  function formatMoney(v) { return '₹' + v.toFixed(2); }
+  function updateWalletUI() {
+    walletBalanceEl.textContent = formatMoney(walletBalance);
+    walletBalanceEl.classList.add('bump');
+    setTimeout(function() { walletBalanceEl.classList.remove('bump'); }, 300);
+  }
+  function updateStatsUI() {
+    statWinsEl.textContent = stats.wins;
+    statStreakEl.textContent = stats.streak;
+    statProfitEl.textContent = (stats.totalProfit >= 0 ? '+' : '-') + '₹' + Math.abs(stats.totalProfit).toFixed(0);
+    statProfitEl.style.color = stats.totalProfit >= 0 ? 'var(--green-bright)' : 'var(--red-bright)';
+  }
+  function showToast(msg, variant) {
+    toast.textContent = msg;
+    toast.className = 'toast show';
+    if (variant === 'error') toast.classList.add('error');
+    if (variant === 'success') toast.classList.add('success');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function() { toast.classList.remove('show'); }, 2200);
+  }
+  function haptic() {
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+  }
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast('✓ Period ' + text + ' copied', 'success');
+      }).catch(function() { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('✓ Period ' + text + ' copied', 'success'); }
+    catch (e) { showToast('Copy failed', 'error'); }
+    document.body.removeChild(ta);
+  }
+
+  function renderRecentNumbers() {
+    var label = recentNumbersContainer.querySelector('.recent-label');
+    recentNumbersContainer.innerHTML = '';
+    if (label) recentNumbersContainer.appendChild(label);
+    else {
+      var l = document.createElement('span');
+      l.className = 'recent-label'; l.textContent = 'Recent:';
+      recentNumbersContainer.appendChild(l);
+    }
+    recentNumbers.slice(-5).forEach(function(num) {
+      var badge = document.createElement('div');
+      badge.className = 'number-badge ' + getColorClass(num);
+      badge.textContent = num;
+      recentNumbersContainer.appendChild(badge);
+    });
+  }
+
+  function updatePeriodUI() {
+    periodDisplay.textContent = 'Period #' + currentPeriod;
+    renderRecentNumbers();
+  }
+
+  var CIRCUMFERENCE = 2 * Math.PI * 26;
+  function updateTimerRing(seconds) {
+    var fraction = seconds / 15;
+    var offset = CIRCUMFERENCE * (1 - fraction);
+    progressCircle.style.strokeDashoffset = offset;
+    countdownText.textContent = seconds;
+    if (seconds <= 5) timerRing.classList.add('low');
+    else timerRing.classList.remove('low');
+  }
+
+  function renderTabContent(activeTab) {
+    activeTab = activeTab || 'gameHistory';
+    if (activeTab === 'chart') {
+      var counts = [0,0,0,0,0,0,0,0,0,0];
+      gameHistory.forEach(function(e) { counts[e.number]++; });
+      var mx = Math.max.apply(null, counts.concat([1])), ch = '<div style="padding:8px 4px;">';
+      counts.forEach(function(c, n) {
+        ch += '<div class="bar-row"><span class="num-' + getNumberColor(n) + '" style="width:16px;">' + n + '</span><div class="bar" style="width:' + (c / mx * 70) + '%"></div><span>' + c + '</span></div>';
+      });
+      tabContent.innerHTML = ch + '</div>';
+      return;
+    }
+    if (activeTab === 'myBets') {
+      if (bets.length === 0) {
+        tabContent.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">No bets yet</div>';
+        return;
+      }
+      var html = '';
+      bets.slice().reverse().forEach(function(bet) {
+        var rc = bet.result === 'win' ? 'result-win' :
+                 bet.result === 'loss' ? 'result-loss' : 'result-pending';
+        var rt = bet.result ? bet.result.toUpperCase() : 'PENDING';
+        var label;
+        if (bet.type === 'number') label = 'Number ' + bet.value;
+        else label = bet.value.charAt(0).toUpperCase() + bet.value.slice(1);
+        html += '<div class="bet-item">' +
+          '<span><strong>' + label + '</strong> · ' + formatMoney(bet.amount) + '</span>' +
+          '<span class="result-chip ' + rc + '">' + rt + '</span>' +
+          '</div>';
+      });
+      tabContent.innerHTML = html;
+    } else {
+      if (gameHistory.length === 0) {
+        tabContent.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">No history</div>';
+        return;
+      }
+      var html2 = '<table class="history-table">' +
+        '<thead><tr><th>Period</th><th>Number</th><th>Big/Small</th><th>Color</th></tr></thead><tbody>';
+      gameHistory.slice().reverse().forEach(function(entry) {
+        html2 += '<tr>' +
+          '<td>' + entry.period +
+          '<button class="copy-icon" data-period="' + entry.period + '" title="Copy period">' +
+          '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>' +
+          '</button></td>' +
+          '<td class="num-' + getNumberColor(entry.number) + '">' + entry.number + '</td>' +
+          '<td>' + (entry.number >= 5 ? 'Big' : 'Small') + '</td>' +
+          '<td>' + colorDots(entry.number) + '</td>' +
+          '</tr>';
+      });
+      html2 += '</tbody></table>';
+      tabContent.innerHTML = html2;
+      var copyBtns = tabContent.querySelectorAll('.copy-icon');
+      for (var i = 0; i < copyBtns.length; i++) {
+        copyBtns[i].addEventListener('click', function(e) {
+          e.stopPropagation();
+          copyToClipboard(this.getAttribute('data-period'));
+        });
+      }
+    }
+  }
+
+  function colorDots(n) {
+    var c = getNumberColor(n);
+    return '<span class="dot ' + c + '"></span>';
+  }
+  function setActiveTab(tab) {
+    tabMyBets.classList.remove('active'); tabGameHistory.classList.remove('active'); tabChart.classList.remove('active');
+    ({ myBets: tabMyBets, gameHistory: tabGameHistory, chart: tabChart })[tab].classList.add('active');
+    renderTabContent(tab);
+  }
+  function setActiveTabOld(tab) {
+    if (tab === 'myBets') {
+      tabMyBets.classList.add('active');
+      tabGameHistory.classList.remove('active');
+      renderTabContent('myBets');
+    } else {
+      tabGameHistory.classList.add('active');
+      tabMyBets.classList.remove('active');
+      renderTabContent('gameHistory');
+    }
+  }
+
+  function openBetModal(type, value) {
+    haptic();
+    pendingBet = { type: type, value: value };
+    var label;
+    if (type === 'color') label = value.charAt(0).toUpperCase() + value.slice(1);
+    else if (type === 'number') label = 'Number ' + value;
+    else label = value.charAt(0).toUpperCase() + value.slice(1);
+    betSelectionLabel.textContent = label;
+    resetBetSheet();
+    betModal.classList.add('open');
+  }
+
+  function closeBetModal() {
+    betModal.classList.remove('open');
+    pendingBet = null;
+  }
+
+  function confirmBetAction() {
+    if (!pendingBet) return;
+    if (countdown <= 4) { showToast('Betting closed for this round', 'error'); closeBetModal(); return; }
+    var amount = money2(parseFloat(betAmountInput.value));
+    if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount', 'error'); return; }
+    if (amount > walletBalance) { showToast('Insufficient balance', 'error'); return; }
+
+    haptic();
+    walletBalance = money2(walletBalance - amount);
+    updateWalletUI();
+
+    bets.push({
+      id: Date.now(),
+      period: currentPeriod,
+      type: pendingBet.type,
+      value: pendingBet.value,
+      amount: amount,
+      result: 'pending'
+    });
+
+    var label = pendingBet.type === 'number' ? 'Number ' + pendingBet.value :
+                pendingBet.value.charAt(0).toUpperCase() + pendingBet.value.slice(1);
+    showToast('✓ Bet placed: ' + label + ' · ' + formatMoney(amount) + ' (pays ' + payoutMultiplier(pendingBet) + '×)', 'success');
+    closeBetModal();
+    if (tabMyBets.classList.contains('active')) renderTabContent('myBets');
+  }
+
+  // ===== RESULT POPUP =====
+  var rpTimer = null;
+  function resultColors(n) {
+    var c = getNumberColor(n);
+    return { text: c.charAt(0).toUpperCase() + c.slice(1), bg: c === 'green' ? '#22a05a' : (c === 'violet' ? '#8b5cf6' : '#ef4444') };
+  }
+  function closeResultPopup() {
+    clearInterval(rpTimer);
+    document.getElementById('rpOverlay').classList.remove('show');
+  }
+  function showResultPopup(won, amount, number, period) {
+    var card = document.getElementById('rpCard'), rc = resultColors(number);
+    card.className = 'rp-card ' + (!won ? 'lose' : (amount >= 1000 ? 'win-hot' : 'win-gold'));
+    document.getElementById('rpTitle').textContent = won ? 'Congratulations' : 'Sorry';
+    document.getElementById('rpHead').textContent = won ? 'Bonus' : 'Lose';
+    document.getElementById('rpAmt').textContent = won ? formatMoney(amount) : '- ' + formatMoney(amount);
+    document.getElementById('rpPeriod').textContent = 'Period: ' + period;
+    var colorEl = document.getElementById('rpColor');
+    colorEl.textContent = rc.text; colorEl.style.background = rc.bg;
+    document.getElementById('rpNum').style.background = rc.bg;
+    document.getElementById('rpNum').textContent = number;
+    document.getElementById('rpSize').textContent = number >= 5 ? 'Big' : 'Small';
+    document.getElementById('rpSize').style.background = number >= 5 ? '#e59a2f' : '#4b7bbd';
+    var left = 3, auto = document.getElementById('rpAuto');
+    auto.textContent = left + ' seconds auto close';
+    document.getElementById('rpOverlay').classList.add('show');
+    if (won) fireConfetti();
+    clearInterval(rpTimer);
+    rpTimer = setInterval(function() {
+      left -= 1; auto.textContent = left + ' seconds auto close';
+      if (left <= 0) closeResultPopup();
+    }, 1000);
+  }
+  document.getElementById('rpX').addEventListener('click', closeResultPopup);
+
+  // ===== BET SHEET =====
+  var betBase = 10, betQtyInput = document.getElementById('betQty');
+  function updateBetTotal() {
+    var q = Math.max(1, Math.min(1000, parseInt(betQtyInput.value, 10) || 1));
+    betQtyInput.value = q;
+    var total = betBase * q;
+    betAmountInput.value = total;
+    confirmBet.textContent = 'Total amount ' + formatMoney(total);
+    document.querySelectorAll('#baseChips .chip').forEach(function(c) { c.classList.toggle('active', +c.getAttribute('data-base') === betBase); });
+    document.querySelectorAll('#multChips .chip').forEach(function(c) { c.classList.toggle('active', +c.getAttribute('data-mult') === q); });
+  }
+  function resetBetSheet() { betBase = 10; betQtyInput.value = 1; updateBetTotal(); }
+  document.querySelectorAll('#baseChips .chip').forEach(function(c) {
+    c.addEventListener('click', function() { betBase = +c.getAttribute('data-base'); updateBetTotal(); });
+  });
+  document.querySelectorAll('#multChips .chip').forEach(function(c) {
+    c.addEventListener('click', function() { betQtyInput.value = c.getAttribute('data-mult'); updateBetTotal(); });
+  });
+  document.getElementById('qtyMinus').addEventListener('click', function() { betQtyInput.value = (parseInt(betQtyInput.value, 10) || 1) - 1; updateBetTotal(); });
+  document.getElementById('qtyPlus').addEventListener('click', function() { betQtyInput.value = (parseInt(betQtyInput.value, 10) || 1) + 1; updateBetTotal(); });
+  betQtyInput.addEventListener('input', updateBetTotal);
+
+  // ===== CONFETTI =====
+  function fireConfetti() {
+    var ctx = confettiCanvas.getContext('2d');
+    var W = confettiCanvas.width = window.innerWidth;
+    var H = confettiCanvas.height = window.innerHeight;
+    var colors = ['#ef4444', '#22c55e', '#a855f7', '#f59e0b', '#3b82f6'];
+    var particles = [];
+    for (var i = 0; i < 80; i++) {
+      particles.push({
+        x: W / 2 + (Math.random() - 0.5) * 200,
+        y: H / 3,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 1.5) * 10,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 20,
+        life: 1
+      });
+    }
+    var start = Date.now();
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      var elapsed = Date.now() - start;
+      if (elapsed > 2000) { ctx.clearRect(0, 0, W, H); return; }
+      var alive = false;
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.vy += 0.4; p.x += p.vx; p.y += p.vy;
+        p.rot += p.rotSpeed; p.life = 1 - elapsed / 2000;
+        if (p.y < H && p.life > 0) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+      }
+      if (alive) requestAnimationFrame(animate);
+      else ctx.clearRect(0, 0, W, H);
+    }
+    animate();
+  }
+
+  // ===== FLIP CLOCK SYSTEM =====
+  function showFlipClock() {
+    if (flipClockActive) return;
+    flipClockActive = true;
+
+    // Add blur class to body → blurs app-container and sparkles
+    document.body.classList.add('overlay-active');
+
+    flipNum1.textContent = '0';
+    flipNum2.textContent = '4';
+    flipCard1.classList.remove('urgent');
+    flipCard2.classList.remove('urgent');
+
+    flipClockOverlay.classList.add('active');
+    haptic();
+
+    // 3s left → flip to 03
+    setTimeout(function() {
+      if (!flipClockActive) return;
+      flipNum2.textContent = '3';
+      flipCard2.classList.add('flipping');
+      flipCard1.classList.add('flipping');
+      haptic();
+      setTimeout(function() {
+        flipCard2.classList.remove('flipping');
+        flipCard1.classList.remove('flipping');
+      }, 600);
+    }, 1000);
+
+    // 2s left → flip to 02 + urgent glow
+    setTimeout(function() {
+      if (!flipClockActive) return;
+      flipNum2.textContent = '2';
+      flipCard2.classList.add('flipping');
+      flipCard1.classList.add('flipping');
+      flipCard1.classList.add('urgent');
+      flipCard2.classList.add('urgent');
+      haptic();
+      setTimeout(function() {
+        flipCard2.classList.remove('flipping');
+        flipCard1.classList.remove('flipping');
+      }, 600);
+    }, 2000);
+
+    // 1s left → flip to 01
+    setTimeout(function() {
+      if (!flipClockActive) return;
+      flipNum2.textContent = '1';
+      flipCard2.classList.add('flipping');
+      flipCard1.classList.add('flipping');
+      haptic();
+      setTimeout(function() {
+        flipCard2.classList.remove('flipping');
+        flipCard1.classList.remove('flipping');
+      }, 600);
+    }, 3000);
+
+    // 0s left → hide flip clock (result reveal will fire from endPeriod)
+    setTimeout(function() {
+      if (!flipClockActive) return;
+      hideFlipClock();
+    }, 4000);
+  }
+
+  function hideFlipClock() {
+    flipClockActive = false;
+    flipClockOverlay.classList.remove('active');
+    flipCard1.classList.remove('urgent');
+    flipCard2.classList.remove('urgent');
+    // Remove blur ONLY if result reveal isn't already active
+    if (!resultRevealActive) {
+      document.body.classList.remove('overlay-active');
+    }
+  }
+
+  function showResultReveal(winningNumber) {
+    resultRevealActive = true;
+
+    var color = getNumberColor(winningNumber);
+    var display = getColorDisplay(winningNumber);
+
+    resultRevealNumber.textContent = winningNumber;
+    resultRevealLabel.textContent = display;
+
+    if (color === 'green') {
+      resultRevealNumber.style.background = 'linear-gradient(145deg, #22c55e, #15803d)';
+    } else if (color === 'violet') {
+      resultRevealNumber.style.background = 'linear-gradient(145deg, #a855f7, #6d28d9)';
+    } else {
+      resultRevealNumber.style.background = 'linear-gradient(145deg, #ef4444, #b91c1c)';
+    }
+
+    // Re-trigger animations
+    resultRevealNumber.style.animation = 'none';
+    resultRevealLabel.style.animation = 'none';
+    void resultRevealNumber.offsetWidth;
+    resultRevealNumber.style.animation = 'resultPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    resultRevealLabel.style.animation = 'labelFade 0.5s ease 0.3s both';
+
+    // Ensure blur stays on while result shows
+    document.body.classList.add('overlay-active');
+
+    resultReveal.classList.add('active');
+    haptic();
+
+    // Auto-hide after 2.5s + remove blur
+    setTimeout(function() {
+      resultReveal.classList.remove('active');
+      resultRevealActive = false;
+      // Only remove blur if flip clock isn't active (it shouldn't be)
+      if (!flipClockActive) {
+        document.body.classList.remove('overlay-active');
+      }
+    }, 2500);
+  }
+
+  // ===== END PERIOD =====
+  function endPeriod(serverWinNum) {
+    var winningNumber = (typeof serverWinNum === 'number') ? serverWinNum : Math.floor(Math.random() * 10);
+    var winningDisplay = getColorDisplay(winningNumber);
+    var totalWin = 0, totalLoss = 0, played = false;
+    var hadWin = false;
+
+    bets.forEach(function(bet) {
+      if (bet.period === currentPeriod && bet.result === 'pending') {
+        played = true;
+        var win = false;
+        if (bet.type === 'color') win = colorBetMatches(winningNumber, bet.value);
+        else if (bet.type === 'number') win = parseInt(bet.value) === winningNumber;
+        else if (bet.type === 'size') win = bet.value === 'big' ? winningNumber >= 5 : winningNumber <= 4;
+
+        if (win) {
+          var payout = money2(bet.amount * payoutMultiplier(bet));
+          walletBalance = money2(walletBalance + payout);
+          bet.result = 'win';
+          totalWin += payout;
+          hadWin = true;
+          stats.wins++;
+          stats.streak++;
+          stats.totalProfit += payout - bet.amount;
+        } else {
+          bet.result = 'loss';
+          totalLoss += bet.amount;
+          stats.streak = 0;
+          stats.totalProfit -= bet.amount;
+        }
+      }
+    });
+
+    recentNumbers.push(winningNumber);
+    if (recentNumbers.length > 5) recentNumbers.shift();
+
+    gameHistory.push({
+      period: currentPeriod,
+      number: winningNumber,
+      result: winningDisplay
+    });
+
+    updateWalletUI();
+    updateStatsUI();
+    updatePeriodUI();
+
+    if (hadWin) {
+      if (navigator.vibrate) { try { navigator.vibrate([30, 50, 30]); } catch (e) {} }
+    }
+
+    if (tabMyBets.classList.contains('active')) renderTabContent('myBets');
+    if (tabGameHistory.classList.contains('active')) renderTabContent('gameHistory');
+    if (tabChart.classList.contains('active')) renderTabContent('chart');
+
+    showResultReveal(winningNumber);
+    if (played) {
+      (function(pd, w, amt) { setTimeout(function() { showResultPopup(w, amt, winningNumber, pd); }, 2600); })(currentPeriod, hadWin, hadWin ? totalWin : totalLoss);
+    }
+    updatePeriodUI();
+    updatePeriodUI();
+    countdown = 15;
+    updateTimerRing(countdown);
+  }
+
+  // ===== TIMER (SYNCED WITH SERVER) =====
+  var selectedDuration = 15;
+  var lastServerPeriod = null;
+
+  document.querySelectorAll('[data-dur]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      selectedDuration = parseInt(btn.getAttribute('data-dur'), 10);
+      document.querySelectorAll('[data-dur]').forEach(function(b) {
+        b.classList.toggle('active', b === btn);
+      });
+      lastServerPeriod = null;
+      syncServerState();
+    });
+  });
+
+  function syncServerState() {
+    fetch('/api/state?duration=' + selectedDuration)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || !data.period) return;
+        countdown = data.remaining;
+        currentPeriod = data.period;
+        periodDisplay.textContent = 'Period #' + data.period;
+        updateTimerRing(countdown);
+
+        if (countdown === 4 && !flipClockActive) {
+          showFlipClock();
+        }
+        if (lastServerPeriod && lastServerPeriod !== data.period && data.rounds && data.rounds.length) {
+          var latest = data.rounds[0];
+          hideFlipClock();
+          currentPeriod = lastServerPeriod;
+          endPeriod(latest.number);
+          currentPeriod = data.period;
+        }
+        lastServerPeriod = data.period;
+      })
+      .catch(function() {});
+  }
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    countdown = selectedDuration || 15;
+    updateTimerRing(countdown);
+    timerInterval = setInterval(function() {
+      countdown -= 1;
+      updateTimerRing(countdown);
+      if (countdown === 4 && !flipClockActive) showFlipClock();
+      if (countdown <= 0) {
+        hideFlipClock();
+        endPeriod();
+        countdown = selectedDuration || 15;
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function showMainInterface(email) {
+    loginScreen.classList.add('hidden');
+    signupScreen.classList.add('hidden');
+    mainInterface.style.display = 'flex';
+    currentUserEmail = email;
+    var shortName = email.split('@')[0];
+    userBadge.textContent = shortName.length > 12 ? shortName.slice(0, 10) + '…' : shortName;
+
+    walletBalance = 9999999.00;
+    updateWalletUI();
+    currentPeriod = 2045;
+    recentNumbers = [3, 7, 1, 9, 4];
+    gameHistory = [
+      { period: 2044, number: 3, result: 'Green' },
+      { period: 2043, number: 7, result: 'Green' },
+      { period: 2042, number: 1, result: 'Green' },
+      { period: 2041, number: 9, result: 'Green' },
+      { period: 2040, number: 4, result: 'Red' }
+    ];
+    bets = [
+      { id: 1, period: 2044, type: 'color', value: 'green', amount: 20, result: 'win' }
+    ];
+    stats = { wins: 1, streak: 0, totalProfit: 0 };
+    updateStatsUI();
+    updatePeriodUI();
+    setActiveTab('gameHistory');
+    startTimer();
+  }
+
+  function showLoginScreen() {
+    localStorage.removeItem('ct_token');
+    closeResultPopup();
+    stopTimer();
+    hideFlipClock();
+    document.body.classList.remove('overlay-active');
+    resultRevealActive = false;
+    mainInterface.style.display = 'none';
+    signupScreen.classList.add('hidden');
+    loginScreen.classList.remove('hidden');
+    document.getElementById('loginPassword').value = '';
+  }
+
+  // ===== AUTH EVENTS =====
+  loginBtn.addEventListener('click', function() {
+    clearAuthErrors();
+    var email = document.getElementById('loginEmail').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    var valid = true;
+
+    if (!email) { setFieldError('loginEmailGroup', 'loginEmailError', 'Email is required'); valid = false; }
+    else if (!validateEmail(email)) { setFieldError('loginEmailGroup', 'loginEmailError', 'Enter a valid email address'); valid = false; }
+    if (!password) { setFieldError('loginPasswordGroup', 'loginPasswordError', 'Password is required'); valid = false; }
+    else if (password.length < 6) { setFieldError('loginPasswordGroup', 'loginPasswordError', 'Min 6 characters'); valid = false; }
+    if (!valid) return;
+
+    var user = findUser(email);
+    if (!user) { setFieldError('loginEmailGroup', 'loginEmailError', 'No account found — please sign up first'); return; }
+    if (user.password !== password) { setFieldError('loginPasswordGroup', 'loginPasswordError', 'Incorrect password'); return; }
+
+    showToast('✓ Welcome back!', 'success');
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: email, password: password })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      if (d && d.token) localStorage.setItem('ct_token', d.token);
+      else {
+        fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: email, password: password })
+        }).then(function(r2) { return r2.json(); }).then(function(d2) {
+          if (d2 && d2.token) localStorage.setItem('ct_token', d2.token);
+        }).catch(function() {});
+      }
+    }).catch(function() {});
+    showMainInterface(email);
+  });
+
+  signupBtn.addEventListener('click', function() {
+    clearAuthErrors();
+    var email = document.getElementById('signupEmail').value.trim();
+    var password = document.getElementById('signupPassword').value;
+    var valid = true;
+
+    if (!email) { setFieldError('signupEmailGroup', 'signupEmailError', 'Email is required'); valid = false; }
+    else if (!validateEmail(email)) { setFieldError('signupEmailGroup', 'signupEmailError', 'Enter a valid email address'); valid = false; }
+    else if (findUser(email)) { setFieldError('signupEmailGroup', 'signupEmailError', 'This email is already registered'); valid = false; }
+    if (!password) { setFieldError('signupPasswordGroup', 'signupPasswordError', 'Password is required'); valid = false; }
+    else if (password.length < 6) { setFieldError('signupPasswordGroup', 'signupPasswordError', 'Min 6 characters'); valid = false; }
+    if (!valid) return;
+
+    users.push({ email: email, password: password });
+    saveUsers(users);
+    document.getElementById('signupEmail').value = '';
+    document.getElementById('signupPassword').value = '';
+    showToast('✓ Account created!', 'success');
+    fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: email, password: password })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      if (d && d.token) localStorage.setItem('ct_token', d.token);
+    }).catch(function() {});
+    showMainInterface(email);
+  });
+
+  goToSignup.addEventListener('click', function(e) {
+    e.preventDefault(); clearAuthErrors();
+    loginScreen.classList.add('hidden'); signupScreen.classList.remove('hidden');
+  });
+  goToLogin.addEventListener('click', function(e) {
+    e.preventDefault(); clearAuthErrors();
+    signupScreen.classList.add('hidden'); loginScreen.classList.remove('hidden');
+  });
+
+  forgotLink.addEventListener('click', function(e) { e.preventDefault(); forgotModal.classList.add('active'); });
+  closeForgot.addEventListener('click', function() { forgotModal.classList.remove('active'); });
+  sendReset.addEventListener('click', function() {
+    var email = document.getElementById('forgotEmail').value.trim();
+    if (!email || !validateEmail(email)) { showToast('Enter a valid email', 'error'); return; }
+    var user = findUser(email);
+    if (!user) { showToast('No account found with this email', 'error'); return; }
+    showToast('✓ Reset link sent to ' + email, 'success');
+    forgotModal.classList.remove('active');
+    document.getElementById('forgotEmail').value = '';
+  });
+  forgotModal.addEventListener('click', function(e) {
+    if (e.target === forgotModal) forgotModal.classList.remove('active');
+  });
+
+  ['loginEmail', 'loginPassword', 'signupEmail', 'signupPassword'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', function() {
+        if (id === 'loginEmail') setFieldError('loginEmailGroup', 'loginEmailError', '');
+        if (id === 'loginPassword') setFieldError('loginPasswordGroup', 'loginPasswordError', '');
+        if (id === 'signupEmail') setFieldError('signupEmailGroup', 'signupEmailError', '');
+        if (id === 'signupPassword') setFieldError('signupPasswordGroup', 'signupPasswordError', '');
+      });
+    }
+  });
+
+  logoutBtn.addEventListener('click', function() {
+    showLoginScreen();
+    showToast('✓ Logged out', 'success');
+  });
+
+  // ===== THEME SYSTEM =====
+  var THEME_KEY = 'colortrade_theme_v1';
+  var ACCENT_KEY = 'colortrade_accent_v1';
+
+  function loadTheme() {
+    var savedTheme = storage.get(THEME_KEY) || 'dark';
+    var savedAccent = storage.get(ACCENT_KEY) || 'red';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute('data-accent', savedAccent);
+    updateThemeUI(savedTheme, savedAccent);
+  }
+
+  function updateThemeUI(theme, accent) {
+    var themeOpts = document.querySelectorAll('.theme-opt');
+    for (var i = 0; i < themeOpts.length; i++) {
+      themeOpts[i].classList.toggle('active', themeOpts[i].getAttribute('data-theme-val') === theme);
+    }
+    var accentOpts = document.querySelectorAll('.accent-opt');
+    for (var j = 0; j < accentOpts.length; j++) {
+      accentOpts[j].classList.toggle('active', accentOpts[j].getAttribute('data-accent-val') === accent);
+    }
+  }
+
+  themeToggleBtn.addEventListener('click', function() {
+    themePanel.classList.toggle('open');
+    haptic();
+  });
+
+  document.querySelectorAll('.theme-opt').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var theme = this.getAttribute('data-theme-val');
+      document.documentElement.setAttribute('data-theme', theme);
+      storage.set(THEME_KEY, theme);
+      var accent = document.documentElement.getAttribute('data-accent') || 'red';
+      updateThemeUI(theme, accent);
+      haptic();
+    });
+  });
+
+  document.querySelectorAll('.accent-opt').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var accent = this.getAttribute('data-accent-val');
+      document.documentElement.setAttribute('data-accent', accent);
+      storage.set(ACCENT_KEY, accent);
+      var theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      updateThemeUI(theme, accent);
+      haptic();
+    });
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!themePanel.contains(e.target) && !themeToggleBtn.contains(e.target)) {
+      themePanel.classList.remove('open');
+    }
+  });
+
+  // ===== BETTING =====
+  var betBtns = document.querySelectorAll('[data-bet-type]');
+  for (var i = 0; i < betBtns.length; i++) {
+    betBtns[i].addEventListener('click', function() {
+      openBetModal(this.getAttribute('data-bet-type'), this.getAttribute('data-bet-value'));
+    });
+  }
+
+  cancelBet.addEventListener('click', closeBetModal);
+  confirmBet.addEventListener('click', confirmBetAction);
+  betModal.addEventListener('click', function(e) {
+    if (e.target === betModal) closeBetModal();
+  });
+
+  var quickAmts = document.querySelectorAll('.quick-amount');
+  for (var j = 0; j < quickAmts.length; j++) {
+    quickAmts[j].addEventListener('click', function() {
+      betAmountInput.value = this.getAttribute('data-amount');
+    });
+  }
+
+  tabMyBets.addEventListener('click', function() { setActiveTab('myBets'); });
+  tabChart.addEventListener('click', function() { setActiveTab('chart'); });
+  tabGameHistory.addEventListener('click', function() { setActiveTab('gameHistory'); });
+
+  document.getElementById('withdrawBtn').addEventListener('click', function() {
+    walletBalance = 5000; bets = []; stats = { wins: 0, streak: 0, totalProfit: 0 };
+    updateWalletUI(); updateStatsUI(); renderTabContent(tabMyBets.classList.contains('active') ? 'myBets' : 'gameHistory');
+    showToast('Balance reset to ₹5000', 'success');
+  });
+
+  // ===== INIT =====
+  showMainInterface('player@colortrade.app');
+  loadTheme();
+  updatePeriodUI();
+  renderTabContent('gameHistory');
+
+  document.getElementById('loginPassword').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') loginBtn.click();
+  });
+  document.getElementById('signupPassword').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') signupBtn.click();
+  });
+
+  window.__ctWallet = {
+    getBalance: function() { return walletBalance; },
+    add: function(amt) { walletBalance = money2(walletBalance + amt); updateWalletUI(); if (typeof saveState === 'function') saveState(); },
+    sub: function(amt) {
+      if (amt > walletBalance) return false;
+      walletBalance = money2(walletBalance - amt); updateWalletUI(); if (typeof saveState === 'function') saveState();
+      return true;
+    },
+    toast: function(msg, type) { if (typeof showToast === 'function') showToast(msg, type); }
+  };
+
+  window.applyServerRoundResult = function(winNum, settledPeriod) {
+    recentNumbers.unshift(winNum);
+    if (recentNumbers.length > 10) recentNumbers.pop();
+    var resColor = [0,5].indexOf(winNum) !== -1 ? 'Violet' : ([1,3,7,9].indexOf(winNum) !== -1 ? 'Green' : 'Red');
+    gameHistory.unshift({ period: settledPeriod, number: winNum, result: resColor });
+    if (gameHistory.length > 30) gameHistory.pop();
+    updatePeriodUI();
+    renderTabContent(activeTab);
+    if (typeof showToast === 'function') {
+      showToast('Result: ' + winNum + ' (' + resColor + ')', 'success');
+    }
+  };
+
+  window.addEventListener('beforeunload', function() { stopTimer(); });
+
+})();
+</script>
+
+<!-- DEMO / TEST WALLET MODAL (VIRTUAL CREDITS ONLY - NO REAL MONEY) -->
+<style>
+  .dw-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.72); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .dw-backdrop.open { display: flex; }
+  .dw-modal { width: 100%; max-width: 400px; background: var(--bg-card, #1e293b); color: var(--text, #f1f5f9); border: 1px solid var(--border, #334155); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
+  .dw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .dw-title { font-size: 17px; font-weight: 700; }
+  .dw-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: 600; margin-left: 8px; }
+  .dw-close { background: transparent; border: none; color: var(--text-muted, #94a3b8); font-size: 22px; cursor: pointer; line-height: 1; }
+  .dw-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .dw-tab { padding: 9px; border-radius: 10px; border: 1px solid var(--border, #334155); background: var(--bg-input, #1a2537); color: var(--text-muted, #94a3b8); font-weight: 600; cursor: pointer; }
+  .dw-tab.active { background: var(--accent, #7c3aed); color: #fff; border-color: transparent; }
+  .dw-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .dw-chip { padding: 7px 4px; border-radius: 8px; border: 1px solid var(--border, #334155); background: var(--bg-card-2, #293548); color: var(--text, #f1f5f9); font-weight: 600; font-size: 12px; cursor: pointer; }
+  .dw-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border, #334155); background: var(--bg-input, #1a2537); color: var(--text, #f1f5f9); margin-bottom: 10px; font-size: 14px; }
+  .dw-submit { width: 100%; padding: 11px; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; background: linear-gradient(135deg, #16a34a, #15803d); }
+  .dw-submit.wd { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .dw-note { font-size: 11px; color: var(--text-muted, #94a3b8); margin-top: 8px; text-align: center; }
+  .dw-hist { margin-top: 14px; border-top: 1px solid var(--border, #334155); padding-top: 10px; max-height: 150px; overflow-y: auto; }
+  .dw-hist-title { font-size: 12px; font-weight: 700; color: var(--text-muted, #94a3b8); margin-bottom: 6px; }
+  .dw-item { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
+</style>
+<div class="dw-backdrop" id="dwBackdrop">
+  <div class="dw-modal">
+    <div class="dw-head">
+      <div><span class="dw-title">Wallet</span></div>
+      <button class="dw-close" id="dwClose">&times;</button>
+    </div>
+    <div class="dw-tabs">
+      <button class="dw-tab active" id="dwTabDep">Deposit</button>
+      <button class="dw-tab" id="dwTabWd">Withdraw</button>
+    </div>
+    <div id="dwPanelDep">
+      <div class="dw-chips">
+        <button class="dw-chip" data-amt="100">₹100</button>
+        <button class="dw-chip" data-amt="500">₹500</button>
+        <button class="dw-chip" data-amt="1000">₹1000</button>
+        <button class="dw-chip" data-amt="5000">₹5000</button>
+      </div>
+      <input class="dw-input" id="dwDepAmt" type="number" min="10" placeholder="Enter deposit amount (₹)" value="500">
+      <div id="dwQrBox" style="text-align:center;background:#fff;padding:10px;border-radius:12px;margin-bottom:10px;">
+        <img id="dwQrImg" src="" alt="UPI QR Code" style="width:160px;height:160px;display:block;margin:0 auto;">
+        <div id="dwUpiText" style="color:#0f172a;font-size:12px;font-weight:700;margin-top:6px;">Scan &amp; Pay ₹500.00</div>
+        <a id="dwUpiLink" href="#" style="display:inline-block;margin-top:4px;font-size:12px;color:#7c3aed;font-weight:700;text-decoration:none;">Pay via UPI App &rarr;</a>
+      </div>
+      <input class="dw-input" id="dwDepRef" type="text" placeholder="12-digit UTR / Reference Number">
+      <button class="dw-submit" id="dwDepGo">Submit Deposit</button>
+      <div class="dw-note">Submit UTR after completing UPI payment.</div>
+    </div>
+    <div id="dwPanelWd" style="display:none;">
+      <input class="dw-input" id="dwWdAmt" type="number" min="10" placeholder="Enter withdraw amount (₹)">
+      <input class="dw-input" id="dwWdUpi" type="text" placeholder="Enter UPI ID (e.g. name@upi)">
+      <button class="dw-submit wd" id="dwWdGo">Request Withdrawal</button>
+      <div class="dw-note">Withdrawals are processed to your UPI ID.</div>
+    </div>
+    <div class="dw-hist">
+      <div class="dw-hist-title">Recent Wallet Activity</div>
+      <div id="dwHistList"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  var backdrop = document.getElementById('dwBackdrop');
+  var tabDep = document.getElementById('dwTabDep');
+  var tabWd = document.getElementById('dwTabWd');
+  var panelDep = document.getElementById('dwPanelDep');
+  var panelWd = document.getElementById('dwPanelWd');
+  var histList = document.getElementById('dwHistList');
+  var KEY = 'ct_demo_wallet_txns_v1';
+
+  function loadTxns() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return []; } }
+  function saveTxns(arr) { localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 20))); }
+  function renderTxns() {
+    var txns = loadTxns();
+    if (!txns.length) { histList.innerHTML = '<div style="font-size:12px;color:#94a3b8;">No transactions yet.</div>'; return; }
+    histList.innerHTML = txns.map(function(t) {
+      var color = t.type === 'Deposit' ? '#22c55e' : '#f87171';
+      var sign = t.type === 'Deposit' ? '+' : '-';
+      return '<div class="dw-item"><div><b>' + t.type + '</b> <span style="color:#94a3b8;">(' + t.ref + ')</span><br><span style="color:#64748b;font-size:10px;">' + t.time + '</span></div><div style="color:' + color + ';font-weight:700;">' + sign + '₹' + t.amt + '</div></div>';
+    }).join('');
+  }
+  var MERCHANT_UPI = 'sir-harsh@fam';
+  function updateDynamicQR() {
+    var amt = parseFloat(document.getElementById('dwDepAmt').value) || 0;
+    var randName = 'Pay' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    var orderId = 'ORD' + Date.now().toString().slice(-6) + Math.floor(10 + Math.random() * 90);
+    var upiUrl = 'upi://pay?pa=' + encodeURIComponent(MERCHANT_UPI) + '&pn=' + encodeURIComponent(randName) + '&tr=' + encodeURIComponent(orderId) + '&am=' + amt.toFixed(2) + '&cu=INR';
+    document.getElementById('dwQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(upiUrl);
+    document.getElementById('dwUpiText').textContent = 'Scan & Pay ₹' + amt.toFixed(2) + ' · ' + orderId;
+    document.getElementById('dwUpiLink').href = upiUrl;
+  }
+  document.getElementById('dwDepAmt').addEventListener('input', updateDynamicQR);
+
+  function openMode(mode) {
+    backdrop.classList.add('open');
+    var isDep = mode === 'dep';
+    tabDep.classList.toggle('active', isDep);
+    tabWd.classList.toggle('active', !isDep);
+    panelDep.style.display = isDep ? '' : 'none';
+    panelWd.style.display = isDep ? 'none' : '';
+    if (isDep) {
+      fetch('/api/upi').then(function(r) { return r.json(); }).then(function(d) {
+        if (d && d.upi) MERCHANT_UPI = d.upi;
+        updateDynamicQR();
+      }).catch(function() { updateDynamicQR(); });
+    }
+    renderTxns();
+  }
+  document.getElementById('demoDepositBtn').addEventListener('click', function() { openMode('dep'); });
+  document.getElementById('demoWithdrawBtn').addEventListener('click', function() { openMode('wd'); });
+  document.getElementById('dwClose').addEventListener('click', function() { backdrop.classList.remove('open'); });
+  backdrop.addEventListener('click', function(e) { if (e.target === backdrop) backdrop.classList.remove('open'); });
+  tabDep.addEventListener('click', function() { openMode('dep'); });
+  tabWd.addEventListener('click', function() { openMode('wd'); });
+  document.querySelectorAll('.dw-chip').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.getElementById('dwDepAmt').value = btn.getAttribute('data-amt');
+      updateDynamicQR();
+    });
+  });
+  document.getElementById('dwDepGo').addEventListener('click', async function() {
+    var amt = parseFloat(document.getElementById('dwDepAmt').value);
+    var ref = (document.getElementById('dwDepRef').value || '').trim();
+    if (!amt || amt < 10) { window.__ctWallet.toast('Minimum deposit ₹10', 'error'); return; }
+    if (!ref) { window.__ctWallet.toast('Enter 12-digit UTR / Reference number', 'error'); return; }
+    var token = localStorage.getItem('ct_token') || '';
+    try {
+      var res = await fetch('/api/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ amount: amt, ref: ref })
+      });
+      var d = await res.json();
+      if (!res.ok) throw new Error(d.error || 'Deposit failed');
+      var txns = loadTxns();
+      txns.unshift({ type: 'Deposit (Pending)', amt: amt.toFixed(2), ref: ref, time: new Date().toLocaleString() });
+      saveTxns(txns); renderTxns();
+      document.getElementById('dwDepRef').value = '';
+      window.__ctWallet.toast('Deposit submitted! Waiting for Admin approval', 'success');
+      alert('Deposit Submitted!\n\nAmount: ₹' + amt.toFixed(2) + '\nUTR: ' + ref + '\nStatus: Waiting for Admin Approval');
+    } catch (e) {
+      window.__ctWallet.toast(e.message, 'error');
+    }
+  });
+  document.getElementById('dwWdGo').addEventListener('click', async function() {
+    var amt = parseFloat(document.getElementById('dwWdAmt').value);
+    var upi = (document.getElementById('dwWdUpi').value || '').trim();
+    if (!amt || amt < 100) { window.__ctWallet.toast('Minimum withdrawal ₹100', 'error'); return; }
+    if (!upi || upi.indexOf('@') === -1) { window.__ctWallet.toast('Enter valid UPI ID (e.g. name@upi)', 'error'); return; }
+    var token = localStorage.getItem('ct_token') || '';
+    try {
+      var res = await fetch('/api/withdraw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ amount: amt, upi: upi })
+      });
+      var d = await res.json();
+      if (!res.ok) throw new Error(d.error || 'Withdrawal failed');
+      window.__ctWallet.sub(amt);
+      var txns = loadTxns();
+      txns.unshift({ type: 'Withdraw (Pending)', amt: amt.toFixed(2), ref: upi, time: new Date().toLocaleString() });
+      saveTxns(txns); renderTxns();
+      document.getElementById('dwWdAmt').value = '';
+      window.__ctWallet.toast('Withdrawal request sent for Admin approval', 'success');
+      alert('Withdrawal Request Submitted!\n\nAmount: ₹' + amt.toFixed(2) + '\nUPI: ' + upi + '\nStatus: Waiting for Admin Approval');
+    } catch (e) {
+      window.__ctWallet.toast(e.message, 'error');
+    }
+  });
+})();
+</script>
+  <script>
+  (function() {
+    var topupBtn = document.getElementById('quickTopupBtn');
+    if (topupBtn) {
+      topupBtn.addEventListener('click', function() {
+        if (window.__ctWallet) {
+          window.__ctWallet.add(10000);
+          window.__ctWallet.toast('+ ₹10,000 added to wallet!', 'success');
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
